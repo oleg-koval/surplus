@@ -1,3 +1,29 @@
+## [0.7.6](https://github.com/oleg-koval/surplus/compare/v0.7.5...v0.7.6) (2026-12-31)
+
+
+### 🛠 Builds
+
+* **deps-dev:** bump vite from 8.3.3 to 8.4.6 ([#36](https://github.com/oleg-koval/surplus/issues/36)) ([c5befa4](https://github.com/oleg-koval/surplus/commit/c5befa41d42a5986c07ea61378dc309bbbd7c20e))
+
+## [0.7.5](https://github.com/oleg-koval/surplus/compare/v0.7.4...v0.7.5) (2026-12-20)
+
+
+### ♻️ Chores
+
+* sync shared repo config ([#30](https://github.com/oleg-koval/surplus/issues/30)) ([93e92fe](https://github.com/oleg-koval/surplus/commit/93e92feea2a215f6802928e38ac47252cf6fbaf2))
+
+
+### 🛠 Builds
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#33](https://github.com/oleg-koval/surplus/issues/33)) ([17b822a](https://github.com/oleg-koval/surplus/commit/17b822ac07af5b18743572fc4039bc2e8d7b52dd))
+
+## [0.7.4](https://github.com/oleg-koval/surplus/compare/v0.7.3...v0.7.4) (2026-11-02)
+
+
+### 🐛 Bug Fixes
+
+* **install:** keep hooks and statusline working when the recorded Node disappears ([#32](https://github.com/oleg-koval/surplus/issues/32)) ([1322156](https://github.com/oleg-koval/surplus/commit/13221565cc6d7c2656f245f0e1bb1b79a5bc224f))
+
 ## [0.7.3](https://github.com/oleg-koval/surplus/compare/v0.7.2...v0.7.3) (2026-10-31)
 
 

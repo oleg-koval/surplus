@@ -72,6 +72,17 @@ describe('reversible install', () => {
     });
   });
 
+  it('preserves the filesystem error when a data lock times out', async () => {
+    await withHome(async (home) => {
+      const path = join(home, 'data.json');
+      await writeFile(`${path}.lock`, '');
+      await expect(withFileLock(path, () => Promise.resolve(), 0)).rejects.toMatchObject({
+        message: 'Timed out waiting for Surplus data lock.',
+        cause: { code: 'EEXIST' },
+      });
+    });
+  });
+
   it('serializes concurrent installs before publishing managed wrappers', async () => {
     await withHome(async (home) => {
       const lockPath = join(home, 'state', 'surplus', 'bin', '.install');
@@ -472,7 +483,7 @@ describe('reversible install', () => {
       expect(installed.theme).toBe('dark');
       expect(installed.statusLine.padding).toBe(8);
       expect(installed.statusLine.command).toContain('--original=');
-      expect(installed.statusLine.command.match(/capture claude/g)).toHaveLength(1);
+      expect(installed.statusLine.command.match(/capture claude/g)).toHaveLength(2);
       await uninstallClaudeStatusLine();
       const restored = JSON.parse(await readFile(settings, 'utf8')) as { statusLine: unknown };
       expect(restored.statusLine).toEqual(original);
