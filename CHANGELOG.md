@@ -1,3 +1,10 @@
+## [0.7.8](https://github.com/oleg-koval/surplus/compare/v0.7.7...v0.7.8) (2026-12-31)
+
+
+### 🛠 Builds
+
+* **deps-dev:** bump js-yaml from 4.3.2 to 4.3.3 ([#38](https://github.com/oleg-koval/surplus/issues/38)) ([fd7ef6d](https://github.com/oleg-koval/surplus/commit/fd7ef6dd7c4a143fda046c75bd0fa86e22fc3231))
+
 ## [0.7.7](https://github.com/oleg-koval/surplus/compare/v0.7.6...v0.7.7) (2026-12-31)
 
 
