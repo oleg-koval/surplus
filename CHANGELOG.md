@@ -1,3 +1,10 @@
+## [0.7.7](https://github.com/oleg-koval/surplus/compare/v0.7.6...v0.7.7) (2026-12-31)
+
+
+### 📚 Documentation
+
+* disclose install telemetry and how to opt out ([#37](https://github.com/oleg-koval/surplus/issues/37)) ([cc41dd2](https://github.com/oleg-koval/surplus/commit/cc41dd2dfcebfff222290cc70ba96e5b9a46b5d1))
+
 ## [0.7.6](https://github.com/oleg-koval/surplus/compare/v0.7.5...v0.7.6) (2026-12-31)
 
 
