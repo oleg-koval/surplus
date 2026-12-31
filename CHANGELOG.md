@@ -1,3 +1,10 @@
+## [0.7.6](https://github.com/oleg-koval/surplus/compare/v0.7.5...v0.7.6) (2026-12-31)
+
+
+### 🛠 Builds
+
+* **deps-dev:** bump vite from 8.3.3 to 8.4.6 ([#36](https://github.com/oleg-koval/surplus/issues/36)) ([c5befa4](https://github.com/oleg-koval/surplus/commit/c5befa41d42a5986c07ea61378dc309bbbd7c20e))
+
 ## [0.7.5](https://github.com/oleg-koval/surplus/compare/v0.7.4...v0.7.5) (2026-12-20)
 
 
