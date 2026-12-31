@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { runAutoUpdate, scheduleAutoUpdate } from './core/auto-update.js';
@@ -103,53 +103,60 @@ const runStatusLine = async (args: readonly string[]): Promise<void> => {
   let command: string;
   try { command = Buffer.from(encoded, 'base64').toString('utf8'); } catch { emit(''); return; }
   if (!command) { emit(''); return; }
-  const child = spawn('/bin/sh', ['-c', command], { stdio: ['pipe', 'pipe', 'ignore'], detached: true });
+  let original: ChildProcess | undefined;
   const terminateGroup = (): void => {
-    try { if (child.pid) process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); }
+    if (!original?.pid) return;
+    try { process.kill(-original.pid, 'SIGKILL'); } catch { original.kill('SIGKILL'); }
   };
   const outputChunks: Buffer[] = [];
   let outputBytes = 0;
   const outputState = { truncated: false };
   let receivedSignal: NodeJS.Signals | undefined;
-  child.stdout.on('data', (chunk: Buffer) => {
-    if (outputState.truncated) return;
-    const remaining = maxChainedStatusLineOutputBytes - outputBytes;
-    const kept = chunk.subarray(0, Math.max(0, remaining));
-    if (kept.length > 0) {
-      outputChunks.push(kept);
-      outputBytes += kept.length;
-    }
-    if (chunk.length > remaining) {
-      outputState.truncated = true;
-      terminateGroup();
-    }
-  });
-  child.stdin.on('error', () => { /* The original statusline may exit before consuming the input. */ });
-  child.stdin.end(typeof input === 'object' ? JSON.stringify(input) : '');
-  await new Promise<void>((resolve) => {
-    let settled = false;
-    const finish = (): void => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      for (const [signal, handler] of signalHandlers) process.off(signal, handler);
-      resolve();
-    };
-    const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP'];
-    const signalHandlers = new Map<NodeJS.Signals, () => void>(signals.map((signal) => [signal, () => {
-      receivedSignal = signal;
-      terminateGroup();
-    }]));
+  const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  const signalHandlers = new Map<NodeJS.Signals, () => void>(signals.map((signal) => [signal, () => {
+    receivedSignal = signal;
+    terminateGroup();
+  }]));
+  try {
+    // The original command can run as soon as spawn starts, before spawn returns.
     for (const [signal, handler] of signalHandlers) process.on(signal, handler);
-    const timeout = setTimeout(() => {
-      terminateGroup();
-      child.stdout.destroy();
-      child.stdin.destroy();
-      finish();
-    }, 2_000);
-    child.once('error', finish);
-    child.once('close', finish);
-  });
+    const child = spawn('/bin/sh', ['-c', command], { stdio: ['pipe', 'pipe', 'ignore'], detached: true });
+    original = child;
+    child.stdout.on('data', (chunk: Buffer) => {
+      if (outputState.truncated) return;
+      const remaining = maxChainedStatusLineOutputBytes - outputBytes;
+      const kept = chunk.subarray(0, Math.max(0, remaining));
+      if (kept.length > 0) {
+        outputChunks.push(kept);
+        outputBytes += kept.length;
+      }
+      if (chunk.length > remaining) {
+        outputState.truncated = true;
+        terminateGroup();
+      }
+    });
+    child.stdin.on('error', () => { /* The original statusline may exit before consuming the input. */ });
+    child.stdin.end(typeof input === 'object' ? JSON.stringify(input) : '');
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = (): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        resolve();
+      };
+      const timeout = setTimeout(() => {
+        terminateGroup();
+        child.stdout.destroy();
+        child.stdin.destroy();
+        finish();
+      }, 2_000);
+      child.once('error', finish);
+      child.once('close', finish);
+    });
+  } finally {
+    for (const [signal, handler] of signalHandlers) process.off(signal, handler);
+  }
   emit(Buffer.concat(outputChunks, outputBytes).toString('utf8'));
   if (outputState.truncated) process.stderr.write(`Surplus: chained Claude statusline output exceeded ${String(maxChainedStatusLineOutputBytes)} bytes and was truncated.\n`);
   if (receivedSignal) {
