@@ -217,7 +217,7 @@ const installShellUnlocked = async (): Promise<void> => {
         if ((rollbackError as NodeJS.ErrnoException).code !== 'ENOENT') rollbackFailures.push(rollbackError);
       }
     }
-    if (rollbackFailures.length > 0) throw new AggregateError([error, ...rollbackFailures], 'Shell install failed and wrapper rollback was incomplete.');
+    if (rollbackFailures.length > 0) throw new AggregateError([error, ...rollbackFailures], 'Shell install failed and wrapper rollback was incomplete.', { cause: error });
     throw error;
   }
 };
@@ -343,7 +343,7 @@ export const installClaudeStatusLine = async (): Promise<boolean> => {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       if (error instanceof Error && (error.message.includes('malformed') || error.message.includes('invalid') || error.message.includes('different CLAUDE_CONFIG_DIR'))) throw error;
-      throw new Error('Surplus Claude statusline backup is unreadable; refusing to replace it.');
+      throw new Error('Surplus Claude statusline backup is unreadable; refusing to replace it.', { cause: error });
     }
   }
   const alreadyOwned = previous !== undefined && existingCommand === previous.managedCommand;
@@ -397,7 +397,7 @@ export const uninstallClaudeStatusLine = async (): Promise<void> => {
   let backupText: string;
   try { backupText = await readFile(backupPath, 'utf8'); } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
-    throw new Error('Cannot read the Surplus Claude statusline backup; fix its permissions before uninstalling.');
+    throw new Error('Cannot read the Surplus Claude statusline backup; fix its permissions before uninstalling.', { cause: error });
   }
   let parsedBackup: unknown;
   try { parsedBackup = JSON.parse(backupText) as unknown; } catch { throw new Error('Surplus Claude statusline backup is malformed; refusing to uninstall.'); }

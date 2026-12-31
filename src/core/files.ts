@@ -45,7 +45,7 @@ export const withFileLock = async <T>(path: string, operation: () => Promise<T>,
     catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
       try { if (Date.now() - (await stat(lockPath)).mtimeMs > 10_000) await unlink(lockPath); } catch { /* A concurrent release may remove it. */ }
-      if (Date.now() >= deadline) throw new Error('Timed out waiting for Surplus data lock.');
+      if (Date.now() >= deadline) throw new Error('Timed out waiting for Surplus data lock.', { cause: error });
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
   }

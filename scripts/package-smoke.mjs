@@ -156,6 +156,24 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 1_100));
   await assert.rejects(readFile(orphanPath), { code: 'ENOENT' }, 'cancellation must kill the original statusline process group');
 
+  const signalOnSpawn = join(fixture, 'signal-on-spawn.cjs');
+  // Deliver a real signal before control returns to the caller of spawn.
+  await writeFile(signalOnSpawn, `
+    const { ChildProcess } = require('node:child_process');
+    const spawn = ChildProcess.prototype.spawn;
+    ChildProcess.prototype.spawn = function (options) {
+      const result = spawn.call(this, options);
+      if (options.file === '/bin/sh' && options.detached && this.pid) process.kill(process.pid, 'SIGTERM');
+      return result;
+    };
+  `);
+  const duringSpawn = Buffer.from('sleep 1').toString('base64');
+  const canceledDuringSpawn = spawnSync(process.execPath, ['--require', signalOnSpawn, surplus, 'capture', 'claude', `--original=${duringSpawn}`], {
+    encoding: 'utf8', env: { ...env, SURPLUS_CLAUDE_IDENTITY_HASH: identityHash }, input: sample, timeout: 6_000,
+  });
+  if (canceledDuringSpawn.error) throw canceledDuringSpawn.error;
+  assert.deepEqual({ code: canceledDuringSpawn.status, signal: canceledDuringSpawn.signal }, { code: 143, signal: null }, 'capture must handle cancellation during original statusline spawn');
+
   const altered = `# user replacement\n`;
   await writeFile(wrapper, altered);
   run(surplus, ['uninstall'], { env });

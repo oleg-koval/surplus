@@ -76,8 +76,16 @@ describe('usage history', () => {
       await saveUsage(next);
       const pruned = await readUsageHistory('claude');
       expect(pruned).toEqual([{ observedAt: next.observedAt, used: 2, resetsAt: next.resetsAt, identityHash: 'id-1' }]);
-      for (let index = 0; index < 320; index += 1) await saveUsage(at(30 + index * 11, 3 + index * 0.01, next));
-      expect((await readUsageHistory('claude')).length).toBe(300);
+      const fullHistory = Array.from({ length: 300 }, (_, index) => ({
+        ...pruned[0], observedAt: at(20 + index * 11, 2).observedAt,
+      }));
+      await writeFile(join(dataDir(), 'claude-usage-history.json'), JSON.stringify(fullHistory));
+      const newest = at(20 + 300 * 11, 3, next);
+      await saveUsage(newest);
+      expect(await readUsageHistory('claude')).toEqual([
+        ...fullHistory.slice(1),
+        { observedAt: newest.observedAt, used: 3, resetsAt: newest.resetsAt, identityHash: 'id-1' },
+      ]);
     });
   });
 

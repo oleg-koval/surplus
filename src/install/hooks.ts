@@ -133,7 +133,7 @@ export const syncHooks = async (features: Features): Promise<HooksSnapshot[]> =>
       if (snapshot) done.push(snapshot);
     }
   } catch (error) {
-    try { await restoreHooks(done); } catch (rollback) { throw new AggregateError([error, rollback], 'Hook install failed and rollback was incomplete.'); }
+    try { await restoreHooks(done); } catch (rollback) { throw new AggregateError([error, rollback], 'Hook install failed and rollback was incomplete.', { cause: rollback }); }
     throw error;
   }
   return done;
